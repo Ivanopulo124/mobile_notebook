@@ -16,6 +16,8 @@ interface TaskActions {
 }
 
 interface TaskMenuActions {
+    fun moveUp(task: Task)
+    fun moveDown(task: Task)
     fun setColor(task: Task, color: TaskColor?)
     fun moveToNextDay(task: Task)
     fun moveTo(task: Task, date: LocalDate?)

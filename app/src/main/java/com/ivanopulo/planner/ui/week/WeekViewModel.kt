@@ -10,12 +10,16 @@ import com.ivanopulo.planner.data.TaskRepository
 import com.ivanopulo.planner.domain.Task
 import com.ivanopulo.planner.domain.TaskColor
 import com.ivanopulo.planner.domain.Weeks
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -31,6 +35,17 @@ class WeekViewModel(private val tasks: TaskRepository) : ViewModel(), TaskAction
 
     private val _menuTask = MutableStateFlow<Task?>(null)
     val menuTask: StateFlow<Task?> = _menuTask.asStateFlow()
+
+    /** Where the task of the open menu stands in its day, kept live so repeated moves update the menu. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val menuPlace: StateFlow<MenuPlace?> = _menuTask
+        .flatMapLatest { task ->
+            if (task == null) flowOf(null) else tasks.observeOrder(task.date).map { ids ->
+                val index = ids.indexOf(task.id)
+                if (index < 0) null else MenuPlace(canMoveUp = index > 0, canMoveDown = index < ids.lastIndex)
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _datePickerTask = MutableStateFlow<Task?>(null)
     val datePickerTask: StateFlow<Task?> = _datePickerTask.asStateFlow()
@@ -85,6 +100,14 @@ class WeekViewModel(private val tasks: TaskRepository) : ViewModel(), TaskAction
 
     override fun setColor(task: Task, color: TaskColor?) {
         viewModelScope.launch { tasks.setColor(task.id, color) }
+    }
+
+    override fun moveUp(task: Task) {
+        viewModelScope.launch { tasks.moveUp(task.id) }
+    }
+
+    override fun moveDown(task: Task) {
+        viewModelScope.launch { tasks.moveDown(task.id) }
     }
 
     override fun moveToNextDay(task: Task) {

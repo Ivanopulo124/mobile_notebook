@@ -13,7 +13,13 @@ class TaskRepositoryTest {
     private val dao = FakeTaskDao()
     private var now = 1_000L
     private var nextId = 0
-    private val repository = TaskRepository(dao, clock = { now }, newId = { "t${nextId++}" })
+    private var localChanges = 0
+    private val repository = TaskRepository(
+        dao,
+        clock = { now },
+        newId = { "t${nextId++}" },
+        onLocalChange = { localChanges++ },
+    )
 
     private val monday = LocalDate.of(2026, 10, 26)
     private val tuesday = monday.plusDays(1)
@@ -110,4 +116,82 @@ class TaskRepositoryTest {
         deleted.forEach { repository.restore(it) }
         assertEquals(listOf("first", "second", "open"), repository.observeSomeday().first().map { it.title })
     }
+
+    @Test
+    fun moveUpAndDownSwapWithNeighbour() = runBlocking {
+        listOf("a", "b", "c").forEach { repository.add(monday, it) }
+
+        repository.moveUp("t2")
+        assertEquals(listOf("a", "c", "b"), titlesOn(monday))
+
+        repository.moveDown("t0")
+        assertEquals(listOf("c", "a", "b"), titlesOn(monday))
+    }
+
+    @Test
+    fun moveAtEdgeChangesNothing() = runBlocking {
+        listOf("a", "b").forEach { repository.add(monday, it) }
+        now = 2_000L
+        localChanges = 0
+
+        repository.moveUp("t0")
+        repository.moveDown("t1")
+
+        assertEquals(listOf("a", "b"), titlesOn(monday))
+        assertTrue(dao.all.all { it.updatedAt == 1_000L })
+        assertEquals(0, localChanges)
+    }
+
+    @Test
+    fun moveTouchesOnlyTheSwappedPairInOneWrite() = runBlocking {
+        listOf("a", "b", "c", "d").forEach { repository.add(monday, it) }
+        repository.add(tuesday, "other day")
+        now = 2_000L
+        localChanges = 0
+
+        repository.moveDown("t1")
+
+        assertEquals(
+            mapOf("a" to 1_000L, "b" to 2_000L, "c" to 2_000L, "d" to 1_000L, "other day" to 1_000L),
+            dao.all.associate { it.title to it.updatedAt },
+        )
+        assertEquals(1, dao.upsertAllCalls)
+        assertEquals(1, localChanges)
+    }
+
+    @Test
+    fun moveSkipsDeletedTasks() = runBlocking {
+        listOf("a", "b", "c").forEach { repository.add(null, it) }
+        repository.delete("t1")
+
+        repository.moveUp("t2")
+
+        assertEquals(listOf("c", "a"), repository.observeSomeday().first().map { it.title })
+    }
+
+    @Test
+    fun moveSettlesEqualPositionsLeftBySync() = runBlocking {
+        // Two devices added tasks to the same day offline, so their positions collide.
+        listOf("t0" to "a", "t1" to "b", "t2" to "c").forEach { (id, title) ->
+            dao.upsert(TaskEntity(id, monday.toString(), title, false, 0, null, 1_000L, false))
+        }
+
+        repository.moveUp("t2")
+
+        assertEquals(listOf("a", "c", "b"), titlesOn(monday))
+        assertEquals(listOf(0, 1, 2), dao.all.sortedBy { it.position }.map { it.position })
+    }
+
+    @Test
+    fun observeOrderFollowsMoves() = runBlocking {
+        listOf("a", "b").forEach { repository.add(monday, it) }
+
+        repository.moveUp("t1")
+
+        assertEquals(listOf("t1", "t0"), repository.observeOrder(monday).first())
+        assertTrue(repository.observeOrder(null).first().isEmpty())
+    }
+
+    private suspend fun titlesOn(date: LocalDate) =
+        repository.observeWeek(monday).first()[date].orEmpty().map { it.title }
 }

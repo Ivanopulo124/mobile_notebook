@@ -54,10 +54,14 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
+/** Whether the task of the open menu has a neighbour above and below it; null while unknown. */
+data class MenuPlace(val canMoveUp: Boolean, val canMoveDown: Boolean)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskMenuSheet(
     task: Task,
+    place: MenuPlace?,
     today: LocalDate,
     actions: TaskMenuActions,
     onDismiss: () -> Unit,
@@ -89,6 +93,13 @@ fun TaskMenuSheet(
                 color = MaterialTheme.colorScheme.outlineVariant,
                 modifier = Modifier.padding(vertical = 12.dp),
             )
+            // These keep the menu open so that a task can be moved several lines in a row.
+            MenuItem(R.drawable.ic_arrow_upward, R.string.menu_move_up, enabled = place?.canMoveUp == true) {
+                actions.moveUp(task)
+            }
+            MenuItem(R.drawable.ic_arrow_downward, R.string.menu_move_down, enabled = place?.canMoveDown == true) {
+                actions.moveDown(task)
+            }
             if (task.date != null) {
                 MenuItem(R.drawable.ic_arrow_forward, R.string.menu_next_day) {
                     closeThen { actions.moveToNextDay(task) }
@@ -180,19 +191,21 @@ private fun MenuItem(
     @DrawableRes icon: Int,
     @StringRes label: Int,
     tint: Color = MaterialTheme.colorScheme.onBackground,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
+    val color = if (enabled) tint else tint.copy(alpha = 0.38f)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(52.dp)
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = tint)
+        Icon(painterResource(icon), contentDescription = null, tint = color)
         Spacer(Modifier.width(20.dp))
-        Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, color = tint)
+        Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, color = color)
     }
 }
 

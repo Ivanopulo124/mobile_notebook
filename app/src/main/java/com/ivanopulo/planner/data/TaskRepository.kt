@@ -20,6 +20,9 @@ class TaskRepository(
     fun observeSomeday(): Flow<List<Task>> =
         dao.observeUndated().map { rows -> rows.map { it.toTask() } }
 
+    /** Ids of the tasks of [date] (null is the Other list) in display order. */
+    fun observeOrder(date: LocalDate?): Flow<List<String>> = dao.observeIdsIn(date?.toString())
+
     suspend fun add(date: LocalDate?, title: String) {
         val key = date?.toString()
         dao.upsert(
@@ -48,6 +51,26 @@ class TaskRepository(
         val current = dao.get(id) ?: return
         if (current.date == key) return
         dao.upsert(current.copy(date = key, position = dao.nextPosition(key), updatedAt = clock()))
+        onLocalChange()
+    }
+
+    suspend fun moveUp(id: String) = shift(id, -1)
+
+    suspend fun moveDown(id: String) = shift(id, +1)
+
+    /** Swaps the task with its neighbour and renumbers the day, so that equal positions left by sync settle too. */
+    private suspend fun shift(id: String, by: Int) {
+        val current = dao.get(id) ?: return
+        val siblings = dao.listIn(current.date)
+        val from = siblings.indexOfFirst { it.id == id }
+        val to = from + by
+        if (from < 0 || to !in siblings.indices) return
+        val ordered = siblings.toMutableList().apply { add(to, removeAt(from)) }
+        val now = clock()
+        val changed = ordered.mapIndexedNotNull { index, task ->
+            task.takeIf { it.position != index }?.copy(position = index, updatedAt = now)
+        }
+        dao.upsertAll(changed)
         onLocalChange()
     }
 

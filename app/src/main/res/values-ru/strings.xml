@@ -5,6 +5,8 @@
     <string name="cd_settings">Настройки</string>
     <string name="cd_back">Назад</string>
     <string name="someday">Прочее</string>
+    <string name="menu_move_up">Выше</string>
+    <string name="menu_move_down">Ниже</string>
     <string name="menu_next_day">Перенести на следующий день</string>
     <string name="menu_schedule_today">Запланировать на сегодня</string>
     <string name="menu_move_to_date">Перенести на дату…</string>

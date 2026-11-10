@@ -66,6 +66,7 @@ fun WeekScreen(
     val editing by viewModel.editing.collectAsStateWithLifecycle()
     val someday by viewModel.someday.collectAsStateWithLifecycle()
     val menuTask by viewModel.menuTask.collectAsStateWithLifecycle()
+    val menuPlace by viewModel.menuPlace.collectAsStateWithLifecycle()
     val datePickerTask by viewModel.datePickerTask.collectAsStateWithLifecycle()
 
     BackHandler(enabled = editing != null) { focusManager.clearFocus() }
@@ -151,7 +152,13 @@ fun WeekScreen(
     }
 
     menuTask?.let { task ->
-        TaskMenuSheet(task = task, today = today, actions = viewModel, onDismiss = viewModel::dismissMenu)
+        TaskMenuSheet(
+            task = task,
+            place = menuPlace,
+            today = today,
+            actions = viewModel,
+            onDismiss = viewModel::dismissMenu,
+        )
     }
     datePickerTask?.let { task ->
         MoveToDateDialog(
