@@ -13,8 +13,8 @@ android {
         applicationId = "com.ivanopulo.planner"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.3.0"
 
         // Public client ids, not secrets; a build without one hides that sync provider.
         val dropboxAppKey = providers.gradleProperty("PLANNER_DROPBOX_APP_KEY").getOrElse("")
