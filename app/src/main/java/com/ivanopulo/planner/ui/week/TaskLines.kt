@@ -47,7 +47,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ivanopulo.planner.domain.Task
 import com.ivanopulo.planner.ui.components.ruledLine
@@ -55,6 +54,7 @@ import com.ivanopulo.planner.ui.theme.HighlightText
 import com.ivanopulo.planner.ui.theme.highlightColor
 
 private val LineTextPadding = Modifier.padding(top = 12.dp, bottom = 12.dp, end = 8.dp)
+private val CheckboxTopPadding = Modifier.padding(top = 2.dp)
 
 @Composable
 fun TaskLine(task: Task, onToggle: () -> Unit, onClick: () -> Unit, onLongClick: () -> Unit) {
@@ -69,9 +69,9 @@ fun TaskLine(task: Task, onToggle: () -> Unit, onClick: () -> Unit, onLongClick:
                 onLongClick()
             },
         ),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
     ) {
-        TaskCheckbox(checked = task.done, onToggle = onToggle)
+        TaskCheckbox(checked = task.done, onToggle = onToggle, modifier = CheckboxTopPadding)
         Text(
             text = task.title,
             style = MaterialTheme.typography.bodyLarge,
@@ -81,8 +81,6 @@ fun TaskLine(task: Task, onToggle: () -> Unit, onClick: () -> Unit, onLongClick:
                 else -> colors.onBackground
             },
             textDecoration = if (task.done) TextDecoration.LineThrough else null,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
             modifier = if (highlight == null) {
                 LineTextPadding
             } else {
@@ -133,12 +131,12 @@ fun EditorLine(
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
     DisposableEffect(Unit) { onDispose { close() } }
 
-    Row(modifier = Modifier.ruledLine(), verticalAlignment = Alignment.CenterVertically) {
-        TaskCheckbox(checked = done, onToggle = {}, enabled = false)
+    Row(modifier = Modifier.ruledLine(), verticalAlignment = Alignment.Top) {
+        TaskCheckbox(checked = done, onToggle = {}, enabled = false, modifier = CheckboxTopPadding)
         BasicTextField(
             value = value,
             onValueChange = { value = it },
-            singleLine = true,
+            singleLine = false,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onBackground),
             cursorBrush = SolidColor(colors.primary),
             keyboardOptions = KeyboardOptions(
@@ -170,12 +168,17 @@ private class CloseOnce {
 }
 
 @Composable
-fun TaskCheckbox(checked: Boolean, onToggle: () -> Unit, enabled: Boolean = true) {
+fun TaskCheckbox(
+    checked: Boolean,
+    onToggle: () -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+) {
     val colors = MaterialTheme.colorScheme
     val boxColor = if (checked) colors.onSurfaceVariant else colors.onBackground.copy(alpha = 0.55f)
     val checkColor = colors.background
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(44.dp)
             .toggleable(
                 value = checked,

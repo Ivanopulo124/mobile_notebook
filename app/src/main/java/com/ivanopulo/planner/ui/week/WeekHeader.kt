@@ -30,13 +30,13 @@ import java.time.LocalDate
 
 @Composable
 fun WeekHeader(
-    monday: LocalDate,
+    weekStart: LocalDate,
     showToday: Boolean,
     onToday: () -> Unit,
     onSettings: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val title = monthTitle(monday, currentLocale())
+    val title = monthTitle(weekStart, currentLocale())
     Row(
         modifier = Modifier
             .fillMaxWidth()

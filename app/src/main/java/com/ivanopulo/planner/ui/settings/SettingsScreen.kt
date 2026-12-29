@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ivanopulo.planner.R
+import com.ivanopulo.planner.data.FirstDayOfWeek
 import com.ivanopulo.planner.data.ThemeMode
 import com.ivanopulo.planner.ui.components.BlockHeader
 import com.ivanopulo.planner.ui.components.ruledLine
@@ -37,6 +38,8 @@ import com.ivanopulo.planner.ui.components.ruledLine
 fun SettingsScreen(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
+    firstDayOfWeek: FirstDayOfWeek,
+    onFirstDayOfWeekChange: (FirstDayOfWeek) -> Unit,
     onBack: () -> Unit,
     syncViewModel: SyncViewModel = viewModel(factory = SyncViewModel.Factory),
 ) {
@@ -92,6 +95,29 @@ fun SettingsScreen(
                         }
                     }
                 }
+                SectionTitle(R.string.settings_first_day_of_week)
+                Column(Modifier.selectableGroup()) {
+                    FirstDayOfWeek.entries.forEach { day ->
+                        Row(
+                            modifier = Modifier
+                                .ruledLine()
+                                .selectable(
+                                    selected = day == firstDayOfWeek,
+                                    onClick = { onFirstDayOfWeekChange(day) },
+                                    role = Role.RadioButton,
+                                ),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = day == firstDayOfWeek, onClick = null)
+                            Text(
+                                text = stringResource(day.label()),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = colors.onBackground,
+                                modifier = Modifier.padding(start = 16.dp),
+                            )
+                        }
+                    }
+                }
                 SectionTitle(R.string.settings_sync)
                 SyncSection(syncViewModel)
                 SectionTitle(R.string.settings_about)
@@ -137,4 +163,10 @@ private fun ThemeMode.label() = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
+}
+
+private fun FirstDayOfWeek.label() = when (this) {
+    FirstDayOfWeek.SYSTEM -> R.string.first_day_system
+    FirstDayOfWeek.MONDAY -> R.string.first_day_monday
+    FirstDayOfWeek.SUNDAY -> R.string.first_day_sunday
 }

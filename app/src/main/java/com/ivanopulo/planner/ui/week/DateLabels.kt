@@ -20,8 +20,8 @@ fun LocalDate.dayLabel(locale: Locale): String =
 fun DayOfWeek.shortLabel(locale: Locale): String =
     getDisplayName(TextStyle.SHORT_STANDALONE, locale).capitalized(locale)
 
-fun monthTitle(monday: LocalDate, locale: Locale): String {
-    val day = Weeks.representativeDay(monday)
+fun monthTitle(weekStart: LocalDate, locale: Locale): String {
+    val day = Weeks.representativeDay(weekStart)
     return "${day.month.getDisplayName(TextStyle.FULL_STANDALONE, locale).capitalized(locale)} ${day.year}"
 }
 

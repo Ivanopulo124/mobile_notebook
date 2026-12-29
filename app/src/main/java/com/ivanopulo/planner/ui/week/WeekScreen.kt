@@ -48,16 +48,18 @@ import com.ivanopulo.planner.domain.Weeks
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
 @Composable
 fun WeekScreen(
     startCount: Int,
+    firstDayOfWeek: DayOfWeek,
     onOpenSettings: () -> Unit,
     viewModel: WeekViewModel = viewModel(factory = WeekViewModel.Factory),
 ) {
-    val anchor = viewModel.anchorMonday
+    val anchor = Weeks.startOfWeek(viewModel.anchorDate, firstDayOfWeek)
     val pagerState = rememberPagerState(initialPage = Weeks.ANCHOR_PAGE) { Weeks.PAGE_COUNT }
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
@@ -113,10 +115,10 @@ fun WeekScreen(
                 .padding(padding)
                 .imePadding()
         ) {
-            val visibleMonday = Weeks.mondayForPage(pagerState.currentPage, anchor)
-            val todayPage = Weeks.pageFor(today, anchor)
+            val visibleWeekStart = Weeks.weekStartForPage(pagerState.currentPage, anchor)
+            val todayPage = Weeks.pageFor(today, anchor, firstDayOfWeek)
             WeekHeader(
-                monday = visibleMonday,
+                weekStart = visibleWeekStart,
                 showToday = pagerState.currentPage != todayPage,
                 onToday = {
                     scope.launch {
@@ -129,13 +131,13 @@ fun WeekScreen(
             BoxWithConstraints {
                 val columns = (maxWidth / 300.dp).toInt().coerceIn(1, 4)
                 HorizontalPager(state = pagerState, beyondViewportPageCount = 1) { page ->
-                    val monday = Weeks.mondayForPage(page, anchor)
-                    val tasks by remember(monday) { viewModel.week(monday) }
+                    val weekStart = Weeks.weekStartForPage(page, anchor)
+                    val tasks by remember(weekStart) { viewModel.week(weekStart) }
                         .collectAsStateWithLifecycle(null)
                     val pendingTodayScroll = todayScrollRequest
                         .takeIf { page == todayPage && it != handledTodayScroll }
                     WeekPage(
-                        monday = monday,
+                        weekStart = weekStart,
                         today = today,
                         columns = columns,
                         tasksByDay = tasks,
@@ -176,7 +178,7 @@ private sealed interface Cell {
 
 @Composable
 private fun WeekPage(
-    monday: LocalDate,
+    weekStart: LocalDate,
     today: LocalDate,
     columns: Int,
     tasksByDay: Map<LocalDate, List<Task>>?,
@@ -189,7 +191,7 @@ private fun WeekPage(
 ) {
     val focusManager = LocalFocusManager.current
     val minLines = if (columns > 1) 5 else 3
-    val cells = Weeks.daysOf(monday).map(Cell::Day) + Cell.Someday
+    val cells = Weeks.daysOf(weekStart).map(Cell::Day) + Cell.Someday
     fun tasksOf(cell: Cell) = when (cell) {
         is Cell.Day -> tasksByDay?.get(cell.date).orEmpty()
         Cell.Someday -> someday

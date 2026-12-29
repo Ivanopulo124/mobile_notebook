@@ -9,17 +9,20 @@ object Weeks {
     const val PAGE_COUNT = 10_000
     const val ANCHOR_PAGE = PAGE_COUNT / 2
 
-    fun mondayOf(date: LocalDate): LocalDate =
-        date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    fun startOfWeek(date: LocalDate, firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY): LocalDate =
+        date.with(TemporalAdjusters.previousOrSame(firstDayOfWeek))
 
-    fun mondayForPage(page: Int, anchorMonday: LocalDate): LocalDate =
-        anchorMonday.plusWeeks((page - ANCHOR_PAGE).toLong())
+    fun weekStartForPage(page: Int, anchorWeekStart: LocalDate): LocalDate =
+        anchorWeekStart.plusWeeks((page - ANCHOR_PAGE).toLong())
 
-    fun pageFor(date: LocalDate, anchorMonday: LocalDate): Int =
-        ANCHOR_PAGE + ChronoUnit.WEEKS.between(anchorMonday, mondayOf(date)).toInt()
+    fun pageFor(
+        date: LocalDate,
+        anchorWeekStart: LocalDate,
+        firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
+    ): Int = ANCHOR_PAGE + ChronoUnit.WEEKS.between(anchorWeekStart, startOfWeek(date, firstDayOfWeek)).toInt()
 
-    fun daysOf(monday: LocalDate): List<LocalDate> = (0L..6L).map(monday::plusDays)
+    fun daysOf(weekStart: LocalDate): List<LocalDate> = (0L..6L).map(weekStart::plusDays)
 
-    // ISO 8601: a week belongs to the month (and year) that contains its Thursday.
-    fun representativeDay(monday: LocalDate): LocalDate = monday.plusDays(3)
+    // The 4th day of a 7-day week always falls in the month that holds the majority of its days.
+    fun representativeDay(weekStart: LocalDate): LocalDate = weekStart.plusDays(3)
 }

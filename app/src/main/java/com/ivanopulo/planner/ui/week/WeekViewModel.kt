@@ -9,7 +9,6 @@ import com.ivanopulo.planner.PlannerApp
 import com.ivanopulo.planner.data.TaskRepository
 import com.ivanopulo.planner.domain.Task
 import com.ivanopulo.planner.domain.TaskColor
-import com.ivanopulo.planner.domain.Weeks
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -27,8 +26,8 @@ import java.time.LocalDate
 
 class WeekViewModel(private val tasks: TaskRepository) : ViewModel(), TaskActions, TaskMenuActions {
 
-    // Pager pages are counted from this week; it stays fixed for the process lifetime.
-    val anchorMonday: LocalDate = Weeks.mondayOf(LocalDate.now())
+    // Pager pages are counted from this date's week; it stays fixed for the process lifetime.
+    val anchorDate: LocalDate = LocalDate.now()
 
     private val _editing = MutableStateFlow<EditTarget?>(null)
     val editing: StateFlow<EditTarget?> = _editing.asStateFlow()
@@ -57,7 +56,7 @@ class WeekViewModel(private val tasks: TaskRepository) : ViewModel(), TaskAction
     val someday: StateFlow<List<Task>> = tasks.observeSomeday()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun week(monday: LocalDate): Flow<Map<LocalDate, List<Task>>> = tasks.observeWeek(monday)
+    fun week(weekStart: LocalDate): Flow<Map<LocalDate, List<Task>>> = tasks.observeWeek(weekStart)
 
     override fun startNew(date: LocalDate?) {
         _editing.value = EditTarget.New(date)

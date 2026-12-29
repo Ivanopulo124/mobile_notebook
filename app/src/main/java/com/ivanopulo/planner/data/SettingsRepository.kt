@@ -8,9 +8,22 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.ivanopulo.planner.sync.SyncProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.DayOfWeek
+import java.time.temporal.WeekFields
+import java.util.Locale
 
 enum class ThemeMode {
     SYSTEM, LIGHT, DARK
+}
+
+enum class FirstDayOfWeek {
+    SYSTEM, MONDAY, SUNDAY;
+
+    fun resolve(locale: Locale): DayOfWeek = when (this) {
+        SYSTEM -> WeekFields.of(locale).firstDayOfWeek
+        MONDAY -> DayOfWeek.MONDAY
+        SUNDAY -> DayOfWeek.SUNDAY
+    }
 }
 
 enum class SyncError {
@@ -30,6 +43,11 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             ?: ThemeMode.SYSTEM
     }
 
+    val firstDayOfWeek: Flow<FirstDayOfWeek> = dataStore.data.map { prefs ->
+        prefs[FIRST_DAY_OF_WEEK]?.let { name -> FirstDayOfWeek.entries.firstOrNull { it.name == name } }
+            ?: FirstDayOfWeek.SYSTEM
+    }
+
     val syncPrefs: Flow<SyncPrefs> = dataStore.data.map { prefs ->
         val provider = prefs[SYNC_PROVIDER]?.let { name -> SyncProvider.entries.firstOrNull { it.name == name } }
         SyncPrefs(
@@ -43,6 +61,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[THEME_MODE] = mode.name }
+    }
+
+    suspend fun setFirstDayOfWeek(firstDay: FirstDayOfWeek) {
+        dataStore.edit { it[FIRST_DAY_OF_WEEK] = firstDay.name }
     }
 
     suspend fun setSyncAccount(provider: SyncProvider, account: String) {
@@ -76,6 +98,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     private companion object {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val FIRST_DAY_OF_WEEK = stringPreferencesKey("first_day_of_week")
         val SYNC_PROVIDER = stringPreferencesKey("sync_provider")
         val SYNC_ACCOUNT = stringPreferencesKey("sync_account")
         val SYNC_LAST_AT = longPreferencesKey("sync_last_at")

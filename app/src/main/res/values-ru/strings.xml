@@ -34,6 +34,10 @@
     <string name="theme_system">Как в системе</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
+    <string name="settings_first_day_of_week">Первый день недели</string>
+    <string name="first_day_system">Как в системе</string>
+    <string name="first_day_monday">Понедельник</string>
+    <string name="first_day_sunday">Воскресенье</string>
     <string name="settings_sync">Синхронизация</string>
     <string name="sync_sign_in_dropbox">Войти через Dropbox</string>
     <string name="sync_sign_in_yandex">Войти через Яндекс</string>

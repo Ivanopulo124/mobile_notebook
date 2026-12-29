@@ -13,8 +13,8 @@ class TaskRepository(
     private val newId: () -> String = { UUID.randomUUID().toString() },
     private val onLocalChange: () -> Unit = {},
 ) {
-    fun observeWeek(monday: LocalDate): Flow<Map<LocalDate, List<Task>>> =
-        dao.observeRange(monday.toString(), monday.plusDays(6).toString())
+    fun observeWeek(weekStart: LocalDate): Flow<Map<LocalDate, List<Task>>> =
+        dao.observeRange(weekStart.toString(), weekStart.plusDays(6).toString())
             .map { rows -> rows.map { it.toTask() }.groupBy { it.date!! } }
 
     fun observeSomeday(): Flow<List<Task>> =

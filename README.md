@@ -15,7 +15,7 @@ A paper-style weekly planner for Android. One screen is one week: swipe left or 
 
 ## Download
 
-**[⬇ Download planner.apk](https://github.com/Ivanopulo124/mobile_notebook/raw/main/dist/planner.apk)** · version 0.3.0 · 2.4 MB · Android 8.0 or newer
+**[⬇ Download planner.apk](https://github.com/Ivanopulo124/mobile_notebook/raw/main/dist/planner.apk)** · version 0.4.0 · 2.5 MB · Android 8.0 or newer
 
 1. Open the link on your phone and download the file.
 2. Open the downloaded `planner.apk`. If Android asks, allow your browser or file manager to install unknown apps.
@@ -26,10 +26,10 @@ New versions install over the old one and keep your tasks. Sync with Dropbox or 
 <details>
 <summary>Verify the download</summary>
 
-SHA-256 of `planner.apk` 0.3.0:
+SHA-256 of `planner.apk` 0.4.0:
 
 ```
-0ac0a4b6f71edf5a7c80047ee4fa46b872aa3eb41980e5a640cdbf0bc49e3842
+a0f5c3d6b475fc249a49d4b22e27d237d8d4d25b1db4158321c0f0b4193fcfae
 ```
 
 </details>
@@ -37,11 +37,12 @@ SHA-256 of `planner.apk` 0.3.0:
 ## Features
 
 - **One week per screen.** Swipe to change weeks; the round calendar button jumps back to the current week. Today's day is highlighted, and the current week scrolls to it when the app opens.
-- **Write on the lines.** Tap an empty line to add a task and press Enter to keep adding. Tap a task to edit it; clear its text to delete it.
+- **Write on the lines.** Tap an empty line to add a task and press Enter to keep adding. Long tasks wrap across multiple lines both when reading and while typing. Tap a task to edit it; clear its text to delete it.
 - **Tick tasks off.** Done tasks are greyed out and struck through. The sweep icon in a day's header deletes its done tasks at once, with undo.
-- **Other.** A list for tasks without a date, shown after Sunday.
+- **Other.** A list for tasks without a date, shown after the last day of the week.
 - **Long-press menu.** Color highlight (five colors), move up or down within the day, move to the next day, move to any date, move to Other, delete with undo.
 - **Phones and tablets.** Portrait layout with one column on phones and two on tablets.
+- **First day of week.** Follows the system locale or can be set to Monday or Sunday in Settings.
 - **Light and dark themes.** Follows the system or can be forced in Settings.
 - **Optional Dropbox or Yandex Disk sync.** Tasks are kept in the app's own folder in your cloud storage; the app cannot see your other files.
 - **English and Russian**, picked from the system language.
